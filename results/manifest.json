@@ -1,0 +1,130 @@
+{
+  "generated_at_utc": "2026-09-21T01:13:12.182538",
+  "run_mode": "SUBMIT_MODE (reduced scope, REAL numbers, MUST disclose reduced scope)",
+  "script_sha256": "2fcc9fb5e49dda486226026554b7fee87f25aba142909689c13b6324ead1e9ed",
+  "python_version": "3.11.1",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "main_stations": {
+    "09380000": [
+      "Colorado River at Lees Ferry, AZ",
+      "Southwest arid",
+      true
+    ],
+    "14211720": [
+      "Willamette River at Portland, OR",
+      "Pacific NW maritime",
+      false
+    ],
+    "03431514": [
+      "Cumberland River near Bordeaux, TN",
+      "Southeast/Interior",
+      null
+    ],
+    "05340500": [
+      "St. Croix River at St. Croix Falls, WI",
+      "Upper Midwest",
+      null
+    ],
+    "12438000": [
+      "Columbia River at Bridgeport, WA",
+      "Pacific NW (regulated)",
+      true
+    ],
+    "06805500": [
+      "Platte River at Louisville, NE",
+      "Great Plains",
+      null
+    ],
+    "03451500": [
+      "French Broad River at Asheville, NC",
+      "Southeast/Appalachian",
+      false
+    ],
+    "09217000": [
+      "Green River near Green River, WY",
+      "Rocky Mountain snowmelt",
+      null
+    ]
+  },
+  "loso_only_station": {
+    "08279500": [
+      "Rio Grande at Embudo, NM",
+      "Southern Rockies snowmelt",
+      null
+    ]
+  },
+  "start_date": "2005-01-01",
+  "end_date": "2025-12-31",
+  "random_seeds": [
+    42,
+    43
+  ],
+  "n_rolling_folds": 2,
+  "bootstrap_n_replicates": 1000,
+  "bootstrap_block_len": 10,
+  "timed_predictions": 2000,
+  "warmup_predictions": 100,
+  "ridge_grid": [
+    {
+      "alpha": 0.01
+    },
+    {
+      "alpha": 0.1
+    }
+  ],
+  "rf_grid": [
+    {
+      "n_estimators": 100,
+      "max_depth": 5
+    },
+    {
+      "n_estimators": 100,
+      "max_depth": 10
+    }
+  ],
+  "gbm_grid": [
+    {
+      "n_estimators": 100,
+      "max_depth": 2,
+      "learning_rate": 0.1
+    },
+    {
+      "n_estimators": 100,
+      "max_depth": 3,
+      "learning_rate": 0.1
+    }
+  ],
+  "gru_grid": [
+    {
+      "hidden_size": 8,
+      "num_layers": 1
+    },
+    {
+      "hidden_size": 16,
+      "num_layers": 1
+    }
+  ],
+  "gru_max_epochs": 40,
+  "gru_patience": 10,
+  "lag_window": 14,
+  "rolling_fold_test_fraction": 0.15,
+  "gru_cv_stations": [
+    "09380000",
+    "14211720",
+    "05340500",
+    "06805500"
+  ],
+  "gru_cv_station_rule": "pre-specified before any model fit: one main station from each of four hydroclimatic classes -- Southwest arid (09380000), Pacific NW maritime (14211720), Upper Midwest (05340500), Great Plains (06805500)",
+  "gru_cv_is_subset_of_main_stations": true,
+  "tabular_features": [
+    "lag_1",
+    "lag_2",
+    "lag_3",
+    "lag_7",
+    "roll_mean_7",
+    "roll_std_7",
+    "doy_sin",
+    "doy_cos"
+  ],
+  "latency_protocol": "single-threaded (n_jobs=1) single-row prediction on a pre-extracted NumPy array; warm-up discarded; desktop-CPU proxy for embeddability, NOT an embedded-hardware measurement"
+}

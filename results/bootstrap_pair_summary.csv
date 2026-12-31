@@ -1,0 +1,9 @@
+model_a,model_b,n,sig,mean_diff
+GBM,NaivePersistence,16,9,-0.06713925051930691
+GBM,Ridge,16,16,0.047782391649100454
+GRU,NaivePersistence_GRUaligned,8,8,0.0576478073798542
+RandomForest,GBM,16,6,0.0016791923991174434
+RandomForest,NaivePersistence,16,11,-0.0654600581201895
+RandomForest,Ridge,16,16,0.04946158404821791
+Ridge,NaivePersistence,16,14,-0.1149216421684074
+SeasonalPersistence,NaivePersistence,16,16,4.365505490821583

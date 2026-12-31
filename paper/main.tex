@@ -1,0 +1,558 @@
+% Camera-ready IEEE High School Symposium manuscript
+% Main file for Overleaf. Compile with pdfLaTeX.
+\documentclass[conference,compsoc]{IEEEtran}
+
+\usepackage[nocompress]{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{booktabs}
+\usepackage{balance}
+\usepackage{url}
+
+\begin{document}
+
+\title{Accuracy--Efficiency Trade-offs in Day-Ahead Stream Temperature
+Forecasting}
+
+\author{
+\IEEEauthorblockN{Haohan Zang}
+\IEEEauthorblockA{High school student, Cedar Park High School, Cedar Park, Texas, USA\\
+haohanzang@gmail.com}
+}
+
+\maketitle
+
+\begin{abstract}
+Day-ahead stream-temperature forecasts must balance predictive performance
+against computational cost, yet most studies emphasize accuracy. We compared
+naive persistence, seasonal persistence, ridge regression, random forest,
+gradient boosting, and a gated recurrent unit (GRU) using 8 USGS
+stations screened under preregistered criteria, with documented deviations,
+plus one station reserved exclusively for held-out-station evaluation. All inputs are
+aligned to a complete daily calendar, so every forecast uses the intended
+previous days. Within-station and held-out-station performance were analyzed
+separately, and for each configuration we measured RMSE, model size,
+complexity, training time, traced memory, and single-prediction latency on a
+desktop CPU. Ridge regression achieved the lowest RMSE in both regimes:
+0.543\,\textdegree C within stations, 18.5\% below naive persistence and
+significantly better than naive persistence and both tree ensembles in all
+16 station--folds, and 0.550\,\textdegree C on unseen stations. Both tree
+ensembles were also slower than ridge. Scored on identical targets, the GRU
+gave no accuracy gain over ridge (0.594 versus 0.587\,\textdegree C) at about
+6,000$\times$ the training time. These findings are limited by 2 seeds, 2
+folds, 2 configurations per learned family, partial GRU evaluation, and
+desktop-only timing.
+\end{abstract}
+
+\begin{IEEEkeywords}
+stream temperature forecasting, model efficiency, Pareto analysis,
+environmental sensing, computational cost
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+Stream water temperature influences dissolved oxygen concentration, aquatic
+metabolic rates, and the timing of fish migration and spawning, so short-term
+forecasts have operational value for reservoir release scheduling and
+fisheries management.
+Machine learning is now applied routinely to this prediction problem, and
+comparative studies report predictive error across model
+families~\cite{hess2025review,hess2021methods,ieee2021nn}.
+
+Computational cost is reported less consistently. Serialized size, inference latency, and training time bear on whether a model can be deployed at a gauge with limited power and bandwidth. None of them is recoverable from an error metric, so a reported error reduction cannot be weighed against what producing it requires.
+
+We evaluate predictive error and computational cost jointly. Six methods for
+day-ahead stream temperature --- naive persistence, seasonal persistence,
+ridge regression, a random forest, gradient boosting, and a gated recurrent
+unit (GRU) --- are compared across 8 USGS streamgages spanning
+distinct hydroclimatic regions. For every evaluated configuration we record
+RMSE alongside serialized size, parameter or node count, peak traced memory,
+wall-clock training time, and single-prediction latency, and we compute the
+non-dominated set on the latency--RMSE plane.
+
+The station list was preregistered before any model was fit (deviations in
+Section~\ref{sec:stations}). Within-station forecasting, held-out-station
+generalization, and a pooled benchmark used for cost measurement answer
+different questions and are reported separately.
+
+\section{Related Work}
+
+Corona and Hogue~\cite{hess2025review} reviewed machine-learning applications
+to stream and river water temperature and argued for standardized evaluation
+metrics, noting that heterogeneous splits and reporting practices make
+published results difficult to compare. Feigl et al.~\cite{hess2021methods} compared six machine-learning approaches across ten Austrian catchments and found small differences among several models (median RMSE difference 0.08\,\textdegree C), alongside substantial sensitivity to hyperparameter selection (RMSE standard deviation 1.60\,\textdegree C for the feed-forward network). Mohr et al.~\cite{ieee2021nn} assessed
+neural networks on six German streams and argued that comparing observed and
+predicted values through RMSE alone is not sufficient to evaluate such models.
+
+Two gaps motivate the present protocol. Naive persistence, which predicts
+today's value as yesterday's, is a demanding baseline for a strongly
+autocorrelated quantity, and is not always reported with a significance test.
+Station selection is also rarely preregistered, which leaves open the
+possibility that a reported station set reflects where a method performed
+well.
+
+\section{Methods}
+\label{sec:methods}
+
+\subsection{Station selection}
+\label{sec:stations}
+
+Inclusion criteria were fixed in writing before any candidate's data were
+checked against them: at least ten years of daily-mean water temperature
+(USGS parameter 00010, statistic 00003) inside a 2005--2025 study window, from
+a single continuing time-series identifier; at least 90\% of days present
+within the station's covered span; a daily-mean rather than an instantaneous
+series; a flow-regime classification obtainable from dam documentation; and a
+candidate pool spanning at least five hydroclimatic regions. The
+preregistration also stated that a station meeting the criteria would not be
+dropped later on the basis of its results, and that any technical exclusion
+would be logged with specific evidence.
+
+Screening 43 candidate gauges yielded 8 main stations
+(Table~\ref{tab:stations}) plus one station reserved exclusively for
+held-out-station evaluation. Two departures from the preregistered
+station-selection criteria occurred. First, four stations fall below the
+90\% completeness criterion over their covered spans. Columbia at Bridgeport,
+Platte at Louisville, and Green River were admitted by case-by-case
+judgment, each being the only viable candidate for its hydroclimatic region;
+Willamette at Portland (84\% complete, including a 1,210-day gap) was carried
+over from earlier screening without its completeness being recomputed, an
+error found in a post-review audit. Second, the
+regulated versus free-flowing classification was confirmed against dam
+documentation for only four stations; the remainder are recorded as
+unconfirmed, and no result reported here is conditioned on regulation status.
+One near-miss candidate (Apalachicola, 9.5 years) was excluded in
+accordance with the length criterion despite high completeness.
+
+Rio Grande at Embudo (08279500) is excluded from all training. Its record is
+short, and it is used only as a station absent from every training set.
+
+\subsection{Data and calendar-aligned features}
+
+Daily-mean water temperature was retrieved on 21 September 2026 (UTC) through
+the USGS-maintained \texttt{dataretrieval} package~\cite{dataretrieval}
+(version 1.3.0) from the National Water Information System~\cite{usgs}; the
+cached snapshot is identified by SHA-256 hashes in the run manifest. Values
+outside $[-2, 40]$\,\textdegree C were discarded as implausible.
+Completeness over each main station's covered span has a median of 89\%;
+three stations fall below 75\%, the lowest at 57\%.
+
+Each station's series is reindexed to a complete daily calendar before any
+feature is built. Features are the temperatures exactly 1, 2, 3, and 7 days
+before the target, the mean and standard deviation of the 7 preceding days,
+and sine and cosine of day-of-year; seasonal persistence uses the value 365
+days earlier. A target is scored only if it is observed and every required
+input day is observed; missing values are never imputed, and no feature draws
+on another station. Of the 53,199 calendar days in the eight covered spans,
+44,189 (83.1\%) are observed and 42,513 (79.9\%) have both an observed target
+and every required input, from 52\% (Platte) to 98\% (French Broad) by
+station. Building the same features by row position on the series with gaps, as
+the reviewed version of this paper did, misaligns the 7-day window for 1,620
+of 44,133 rows (3.7\%; 0.8\% to 9.4\% by station) and the 365-day lag for
+68\% of rows with a year of history. Per-station counts are in
+\texttt{gap\_audit.csv}.
+
+\subsection{Evaluation designs}
+
+Three designs are used and are reported separately.
+
+\textbf{Within-station.} For each main station we construct 2
+rolling-origin folds. Fold $k$'s test window begins after fold $k-1$'s ends,
+so folds are chronological and non-overlapping, and the first 30\% of each
+record is reserved as a minimum training block. Hyperparameters are selected
+inside each fold on a temporal 85/15 split of that fold's training data; the
+test window is not used for selection.
+
+\textbf{Held-out-station.} Models are trained on 7 main stations
+and tested on the remaining one, once per station, plus a fold trained on all
+8 main stations and tested on Rio Grande, giving 9 folds.
+Tuning uses a temporal split of the training stations only. Training stations
+contribute their full date range, so this tests transfer across stations,
+not forecasting strictly forward in time.
+
+\subsection{Pooled benchmark used for cost measurement}
+\label{sec:pooled}
+
+Cost measurement requires one fitted model per configuration on a single
+common training set, so a third split is defined for that purpose. All
+8 main stations are pooled and ordered by date, and a single global
+chronological cutoff at the 80th percentile of the pooled dates separates
+training from test. Rio Grande is excluded. Every configuration of every
+family is trained once on the pooled training partition and evaluated on the
+pooled test partition (8,509 targets).
+
+GRU sequences are built per station and only then concatenated; a window is
+used only if it covers 14 consecutive days ending the day before the target,
+and enters the test partition only when its entire history lies after the
+cutoff. The GRU therefore scores 7,567 of the 8,509 test targets, so every
+configuration is also scored on exactly those 7,567 matched targets. The
+configuration reported for each family is selected on a temporal 85/15 split
+of the pooled training partition, not on the test partition. Pooled RMSE values
+are not comparable with Table~\ref{tab:results}; they place each
+configuration's accuracy beside its own cost.
+
+\subsection{Models and tuning budget}
+
+Six families are compared. Naive persistence predicts today's value as the
+previous day's observation and has no parameters. Seasonal persistence
+predicts the value 365 days earlier, falling back to the previous day where
+that is unavailable; the fallback count is logged. Ridge regression, a random
+forest, and gradient boosting operate on the tabular features above, using
+scikit-learn~\cite{sklearn}. The GRU, implemented in PyTorch~\cite{pytorch},
+consumes a 14-day univariate history.
+
+For computational tractability, each learned family was restricted to
+2 candidate configurations. This limited search does not guarantee
+equally effective optimization across families, and Feigl et
+al.~\cite{hess2021methods} report that hyperparameter choice can move RMSE by
+more than the differences between families. The GRU's output head is
+parameterized in standardized target units; target-scaling parameters were
+estimated from training data only.
+
+\subsection{Uncertainty}
+
+For each station and fold we compute a paired moving-block
+bootstrap~\cite{kunsch1989} on $\Delta = \mathrm{RMSE}_A - \mathrm{RMSE}_B$
+between model pairs, using the first seed's predictions, with 1,000
+replicates and blocks of 10 consecutive scored rows. Pairing uses identical
+resampled indices for both models in a replicate. A comparison favors $A$ when
+the 95\% interval lies entirely below zero, favors $B$ when it lies entirely
+above zero, and is otherwise not significant. The GRU is compared against
+naive persistence on the same target dates. Pooled-benchmark differences have
+no intervals.
+
+\subsection{Cost measurement}
+
+For every evaluated configuration we record wall-clock training time,
+serialized on-disk size, parameter or node count, peak traced memory
+(\texttt{tracemalloc}), and the mean, median, and 95th-percentile wall-clock
+latency of a single-row prediction over 2,000 timed predictions after
+100 discarded warm-up calls.
+
+Each timed call is one single-threaded prediction on a pre-extracted NumPy
+row; feature construction, data loading, and deserialization are excluded.
+Per-call library overhead differs across families and is not subtracted.
+\texttt{tracemalloc} may miss native-library allocations. All measurements
+come from one desktop CPU in one run and support relative comparison only;
+no embedded-hardware or energy claim is made.
+
+\subsection{Reproducibility and scope}
+
+Each run writes \texttt{manifest.json} recording the run mode, a script SHA-256, the Python version and platform, every seed and grid, the station lists, SHA-256 hashes of the cached input data, and the cost protocol, alongside frozen requirements, a console log, per-target predictions and per-stage sample accounting.
+
+The results below come from a reduced scope: 2 seeds (42, 43),
+2 rolling-origin folds per station, and 2 configurations
+per learned family, against a fuller design of five, four, and six
+respectively. The GRU was scored inside the within-station cross-validation on
+a prespecified 4-station subset (one main station from each of four
+hydroclimatic classes, fixed in code before any model was fit) and was not
+evaluated in the held-out-station regime. These reductions are carried into
+the Limitations.
+
+
+\begin{table}[t]
+\caption{Station set. Flow regime is given only where verified
+against dam documentation. $^{*}$Excluded from all training and used only for
+held-out-station evaluation.}
+\label{tab:stations}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+USGS ID & River & Region & Flow regime \\
+\midrule
+09380000 & Colorado at Lees Ferry & Southwest arid & Regulated \\
+14211720 & Willamette at Portland & Pacific NW & Free-flowing \\
+03431514 & Cumberland near Bordeaux & SE/Interior & Unconfirmed \\
+05340500 & St. Croix at St. Croix Falls & Upper Midwest & Unconfirmed \\
+12438000 & Columbia at Bridgeport & Pacific NW & Regulated \\
+06805500 & Platte at Louisville & Great Plains & Unconfirmed \\
+03451500 & French Broad at Asheville & SE/Appalachian & Free-flowing \\
+09217000 & Green near Green & Rocky Mtn snowmelt & Unconfirmed \\
+08279500$^{*}$ & Rio Grande at Embudo & S. Rockies snowmelt & Unconfirmed \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Predictive error in the two main regimes, \textdegree C. Within-station:
+rolling-origin cross-validation, mean over 2 seeds (micro = pooled over
+12,893 scored targets, macro = mean of per-station means, worst = worst
+station). Held-out-station: mean and worst of 9 folds, one seed (42).
+$^{\dagger}$Scored on
+the prespecified 4-station subset (7,020 targets) and not evaluated in the
+held-out-station regime; not comparable with the other rows.}
+\label{tab:results}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+& \multicolumn{3}{c}{Within-station} & \multicolumn{2}{c}{Held-out station} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}
+Model & Micro & Macro & Worst & Mean & Worst \\
+\midrule
+Naive persistence & 0.667 & 0.639 & 1.424 & 0.628 & 1.390 \\
+Seasonal persistence & 2.519 & 2.444 & 3.856 & 2.169 & 3.522 \\
+Ridge & 0.543 & 0.519 & 1.207 & 0.550 & 1.238 \\
+Random forest & 0.624 & 0.601 & 1.343 & 0.615 & 1.308 \\
+Gradient boosting & 0.631 & 0.606 & 1.342 & 0.640 & 1.346 \\
+GRU$^{\dagger}$ & 0.817 & 0.795 & 1.665 & n/a & n/a \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Validation-selected configuration of each family on the pooled
+benchmark (Section~\ref{sec:pooled}); all 10 configurations are in the
+accompanying CSVs. RMSE on all 8,509 test targets and on the 7,567 matched
+targets scored by every model. Latency: single-threaded, single-row, 2,000
+timed calls after 100 warm-ups on a desktop CPU. Memory: peak
+\texttt{tracemalloc}. $^{\ddagger}$The GRU scores only the matched targets.}
+\label{tab:cost}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{RMSE (\textdegree C)} & \multicolumn{3}{c}{Latency (ms)} & Size & Mem. & Train \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-6}
+Model & all & matched & mean & med. & p95 & (KB) & (KB) & (s) \\
+\midrule
+Naive pers. & 0.689 & 0.689 & 0.002 & 0.002 & 0.002 & 0.0 & 16 & 0.00 \\
+Seasonal pers. & 2.340 & 2.329 & 0.002 & 0.002 & 0.003 & 0.0 & 16 & 0.00 \\
+Ridge & 0.590 & 0.587 & 0.743 & 0.722 & 1.02 & 0.9 & 19 & 0.01 \\
+Random forest & 0.629 & 0.629 & 54.18 & 51.10 & 71.9 & 11,578 & 388 & 9.12 \\
+Grad. boosting & 0.660 & 0.661 & 1.83 & 1.81 & 2.33 & 139 & 20 & 4.95 \\
+GRU$^{\ddagger}$ & -- & 0.594 & 0.886 & 0.841 & 1.17 & 4.4 & 17 & 63.53 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{pareto_frontier_v3.png}
+\caption{Predictive error on the 7,567 matched targets versus mean
+single-prediction latency for all 10 configurations of the pooled benchmark.
+Log latency axis; the error axis is broken for seasonal persistence. Filled
+marks are non-dominated, joined by the dashed line.}
+\label{fig:pareto}
+\end{figure}
+
+
+\section{Results}
+\label{sec:results}
+
+Predictive error in the two main regimes is given in
+Table~\ref{tab:results}, bootstrap intervals in \texttt{bootstrap\_ci\_results.csv}, and the
+pooled-benchmark accuracy and cost measurements in Table~\ref{tab:cost}.
+Within-station figures are averaged over 2 seeds; held-out-station and
+pooled-benchmark figures come from one seed (42).
+
+\subsection{Within-station}
+
+Naive persistence attains a micro-averaged RMSE of
+0.667\,\textdegree C with no parameters and no training. Ridge
+regression attains 0.543\,\textdegree C, a reduction of
+0.123\,\textdegree C, or 18.5\% of the naive-persistence
+RMSE. Ridge is followed by the random forest (0.624\,\textdegree C) and
+gradient boosting (0.631\,\textdegree C). Macro and worst-station
+columns track the micro column, so no method reaches its pooled figure through
+a few high-performing stations. Seasonal persistence is far weaker
+(2.519\,\textdegree C).
+
+The GRU was scored on its prespecified 4-station subset, where it
+reached 0.817\,\textdegree C. That figure covers a different station set
+from the other rows in Table~\ref{tab:results} and is not directly comparable
+with them. On that subset the paired bootstrap favored naive persistence in
+5 of 8 station--fold comparisons and the GRU in 3; every interval excluded
+zero.
+
+The paired bootstrap favors ridge over naive persistence, the random forest,
+and gradient boosting in all 16 station--folds each. The random forest is
+favored over naive persistence in 10 of 16 station--folds and naive
+persistence over the forest in 2, both at Colorado at Lees Ferry; for gradient
+boosting the split is 9 and 1. The two ensembles differ significantly in 6 of
+16 station--folds, 4 favoring the random forest. These are per-fold
+intervals, not a single study-wide test.
+
+\subsection{Held-out station}
+
+The held-out-station regime does not preserve the within-station ranking, and
+the two are therefore not pooled. Ridge again ranks first, at
+0.550\,\textdegree C mean RMSE, followed by the random forest
+(0.615\,\textdegree C), naive persistence (0.628\,\textdegree C), and
+gradient boosting (0.640\,\textdegree C). Gradient boosting, third within
+station, falls behind naive persistence on unseen stations; at Colorado at
+Lees Ferry naive persistence is the most accurate method of all. The GRU was
+not evaluated in this regime.
+
+\subsection{Cost}
+
+Cost separates the configurations more sharply than error does
+(Table~\ref{tab:cost}). Ridge occupies 0.9\,KB with
+9 parameters, 19\,KB peak traced memory, and a mean
+single-prediction latency of 0.743\,ms. The random forest requires
+11,578\,KB, 164,212 nodes, and 54.18\,ms, roughly
+73$\times$ the latency and 12,400$\times$ the storage of
+ridge, for higher RMSE in both main regimes. The GRU is small
+(4.4\,KB, 273 parameters) with inference latency close to ridge's
+(0.886\,ms) but has the longest training time at 63.5\,s against
+0.011\,s for ridge. Latencies of the same configurations in the reviewed
+version's run on this machine differed by up to 2.4$\times$, but the fastest
+configuration of each family ranked in the same order in both runs: ridge,
+GRU, gradient boosting, random forest.
+
+\subsection{The latency--RMSE frontier}
+\label{sec:frontier}
+
+On the 7,567 matched targets, 3 of the 10 configurations are
+non-dominated in this run: naive persistence and both ridge configurations,
+which differ in RMSE by less than $10^{-6}$\,\textdegree C
+(Fig.~\ref{fig:pareto}). Both tree ensembles are dominated by wide margins:
+each is less accurate than ridge in all 16 within-station station--folds and
+at least 2.4$\times$ slower. The GRU's exclusion rests on narrow margins: on
+matched targets it is 0.007\,\textdegree C less accurate than ridge (one
+seed, no interval) and 0.14\,ms slower. The defensible reading is that the
+GRU offered no accuracy gain over ridge at about 6,000$\times$ its training
+time, not that it is clearly worse. Seasonal and naive persistence have
+essentially identical median latencies and mean latencies 0.2\,$\mu$s apart;
+seasonal persistence is dominated only because naive persistence was measured
+marginally faster, and it was non-dominated in the reviewed version's run.
+With over three times naive persistence's error, it is not a practical option
+either way.
+
+\subsection{Effect of calendar alignment}
+
+Relative to the reviewed version, which built features by row position,
+calendar alignment changed three findings. Ridge's advantage over naive
+persistence and both tree ensembles became significant in all 16
+station--folds; the two exceptions reported before, both at Columbia at
+Bridgeport (69\% complete), disappeared. The GRU's apparent
+0.006\,\textdegree C pooled advantage over ridge, measured on non-matched
+targets, did not hold on matched targets. Seasonal persistence improved from
+5.331 to 2.519\,\textdegree C, consistent with its 365-day lag having been
+misaligned for most rows. The overall ranking, ridge first in both regimes,
+was unchanged.
+
+\section{Discussion}
+
+Two operating points are supported by these measurements. Where some inference
+cost is acceptable, ridge regression on lagged and seasonal features gave the
+lowest RMSE in both main regimes at a size and training time orders of
+magnitude below the ensembles. Where cost must be minimal, naive persistence
+needs no parameters at all, at an RMSE 23\% above ridge's within station.
+
+These results do not show that tree ensembles or recurrent networks are poor
+models of stream temperature. They indicate that at a one-day horizon, with
+lagged water temperature and day-of-year as the only inputs, the signal
+available to these models is largely captured by a linear function of recent
+observations and seasonality. Feigl et al.~\cite{hess2021methods} report
+similarly small differences among model families on Austrian catchments, with
+variation from hyperparameter choice exceeding variation between families,
+which is consistent with the narrow accuracy range seen here and with the
+limited search this study could afford. At longer horizons, or with air
+temperature, discharge, or radiation as predictors, the balance may differ;
+this design cannot test that.
+
+The change in findings under calendar alignment also carries a methodological
+point: on environmental records with gaps, row-position lags can shift both
+rankings and significance, so date alignment should be checked before models
+are compared.
+
+\balance
+
+\section{Limitations}
+
+\textbf{Forecast availability.} Targets whose required input days are missing
+are excluded rather than imputed; only 79.9\% of calendar days in the covered
+spans are evaluable, so results describe forecasting when the previous week
+is observed.
+
+\textbf{Reduced scope.} The study used 2 seeds, 2 folds, and 2
+configurations per learned family, against a fuller design of five, four, and
+six. Variability across seeds and folds is correspondingly poorly
+characterized. The restricted search does not guarantee equally effective
+optimization across families, and a wider grid could change the ranking, most
+plausibly for the families whose full grids are largest.
+
+\textbf{Uncertainty estimates.} Bootstrap intervals use only the first seed's
+predictions; blocks are consecutive scored rows, which can span more than ten
+days around excluded targets; and pooled-benchmark differences, including GRU
+versus ridge, have no intervals.
+
+\textbf{Partial GRU evaluation.} The GRU entered the within-station regime on
+4 of 8 stations and was not evaluated in the
+held-out-station regime, so it cannot be ranked against the other families
+across the full experiment.
+
+\textbf{Cost measured on one desktop CPU.} Latency, memory, and size are
+wall-clock and Python-level measurements on a single machine and vary between
+runs; traced memory excludes native-library allocations. No embedded hardware,
+power draw, or field deployment was tested, and no claim about deployability
+on a specific device follows from them.
+
+\textbf{One horizon, one predictor variable.} Longer horizons and additional predictors are untested.
+
+\textbf{Preregistration deviations.} Two categories of departures are
+described in Section~\ref{sec:stations}: four stations fell below the
+completeness bar, and flow regime was confirmed for only four of the 8
+stations. No result is conditioned on regulation status.
+
+\textbf{No robustness testing and no external replication.} Sensor dropout,
+drift, and injected noise were not evaluated. All analysis was run by one
+author on one machine and has not been independently reproduced.
+
+\section{Conclusion}
+
+Across 8 main USGS stations with calendar-aligned inputs, ridge regression
+produced the lowest RMSE in both the within-station and held-out-station
+evaluations, significantly ahead of naive persistence and both tree ensembles
+in all 16 within-station station--folds, while remaining compact and
+inexpensive to train. Both tree ensembles were less accurate and slower than
+ridge, and the GRU offered no accuracy gain over ridge at about
+6,000$\times$ its training time. These results apply only to one-day
+forecasts based on lagged water temperature and seasonal features. Broader
+hyperparameter searches, additional environmental predictors, longer forecast
+horizons, and hardware-specific measurements may produce different rankings.
+
+\section*{Acknowledgments and Data Availability}
+
+Data are from the USGS National Water Information System; this work used no
+funding. AI disclosure: Anthropic's Claude was used to write and debug the
+analysis code (Section~\ref{sec:methods}), to check the statistical reporting,
+and to edit wording in all sections. The author ran every analysis and checked
+each reported value against the output files, which, with the script (SHA-256
+\texttt{a6b95c64cbcd919c}), are available on request.
+
+\begin{thebibliography}{9}
+\bibitem{hess2025review} C. R. Corona and T. S. Hogue, ``Machine learning in
+stream and river water temperature modeling: a review and metrics for
+evaluation,'' \emph{Hydrol. Earth Syst. Sci.}, vol. 29, pp. 2521--2549,
+Jun. 2025, doi: 10.5194/hess-29-2521-2025.
+\bibitem{hess2021methods} M. Feigl, K. Lebiedzinski, M. Herrnegger, and
+K. Schulz, ``Machine-learning methods for stream water temperature
+prediction,'' \emph{Hydrol. Earth Syst. Sci.}, vol. 25, no. 5,
+pp. 2951--2977, May 2021, doi: 10.5194/hess-25-2951-2021.
+\bibitem{ieee2021nn} S. Mohr, K. Drainas, and J. Geist, ``Assessment of
+Neural Networks for Stream-Water-Temperature Prediction,'' in \emph{2021 20th
+IEEE Int. Conf. Machine Learning and Applications (ICMLA)}, Pasadena, CA,
+USA, Dec. 2021, pp. 891--896, doi: 10.1109/ICMLA52953.2021.00147.
+\bibitem{dataretrieval} U.S. Geological Survey, ``dataretrieval-python.''
+[Online]. Available: \url{https://github.com/DOI-USGS/dataretrieval-python}
+\bibitem{usgs} U.S. Geological Survey, ``USGS Water Data for the Nation,''
+National Water Information System. [Online]. Available:
+\url{https://waterdata.usgs.gov/nwis}
+\bibitem{sklearn} F. Pedregosa et al., ``Scikit-learn: Machine learning in
+Python,'' \emph{J. Mach. Learn. Res.}, vol. 12, pp. 2825--2830, 2011.
+\bibitem{pytorch} A. Paszke et al., ``PyTorch: An imperative style,
+high-performance deep learning library,'' in \emph{Advances in Neural
+Information Processing Systems 32}, 2019.
+\bibitem{kunsch1989} H. R. K\"unsch, ``The jackknife and the bootstrap for
+general stationary observations,'' \emph{Ann. Statist.}, vol. 17, no. 3,
+pp. 1217--1241, Sep. 1989, doi: 10.1214/aos/1176347265.
+\end{thebibliography}
+
+\end{document}

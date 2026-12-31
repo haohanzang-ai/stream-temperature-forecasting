@@ -1,2 +1,54 @@
-# stream-temperature-forecasting
-IEEE BigData 2026 HS Symposium (SP19323): accuracy-efficiency trade-offs in day-ahead stream temperature forecasting
+# Accuracy–Efficiency Trade-offs in Day-Ahead Stream Temperature Forecasting
+
+Code, results, and paper source for Haohan Zang's IEEE BigData 2026 High School Symposium paper (SP19323).
+
+## Question
+
+For day-ahead stream-temperature forecasting, how much accuracy do complex models actually buy over simple ones, and at what computational cost?
+
+## Approach
+
+- USGS stream-temperature data across multiple gaging stations
+- Pre-registered station selection and a leakage-safe evaluation protocol
+- Models compared: naive persistence, seasonal persistence, ridge regression, random forest, gradient boosting, and a GRU
+- Two evaluations: same rivers in later years (16 station-folds) and unseen held-out rivers (9 folds)
+- Accuracy measured as RMSE in °C; efficiency measured as mean single-prediction latency
+
+## Headline result
+
+Ridge regression was the most accurate model in both evaluations:
+
+| Evaluation | Ridge RMSE | Naive persistence RMSE |
+|---|---:|---:|
+| Same rivers, later years | **0.543 °C** | 0.667 °C |
+| Unseen rivers | **0.550 °C** | 0.628 °C |
+
+Ridge also sat on the accuracy–efficiency Pareto frontier: on 7,567 shared test station-days it reached 0.587 °C RMSE at 0.74 ms per prediction, faster and more accurate than the GRU (0.594 °C, 0.89 ms) and far faster than random forest (0.629 °C, 54 ms). Naive persistence — predicting tomorrow equals today — remained the cheapest baseline and the reference every learned model had to beat.
+
+## Repository layout
+
+- `code/streamtemp_pareto_analysis_v2.py` — analysis behind the accepted paper
+- `code/streamtemp_pareto_analysis_v3.py` — calendar-corrected rerun: lags are built on a complete daily calendar so "lag 1" always means yesterday, with a gap audit and matched pooled comparison
+- `code/fill_results.py` — injects result values into the paper source so no number is typed by hand
+- `code/make_pareto.py`, `code/make_slide_accuracy_v2.py`, `code/make_slide_pareto_v2.py` — figure generation
+- `code/signed_bootstrap_summary.py` — signed bootstrap win/loss summary
+- `results/` — CSV/JSON outputs from the submitted run (per-station, leave-one-station-out, bootstrap, efficiency, Pareto frontier, manifest)
+- `paper/` — LaTeX source of the paper
+- `docs/` — station-selection pre-registration and addendum
+
+## Reproducing
+
+```bash
+pip install -r requirements.txt
+python code/streamtemp_pareto_analysis_v2.py
+```
+
+The v3 script expects the per-station data cache written by the v2 run; see the header of `code/streamtemp_pareto_analysis_v3.py` for scope, seeds, and output folders.
+
+## Data
+
+U.S. Geological Survey (USGS) National Water Information System stream-temperature records, retrieved with the USGS `dataretrieval` Python package. Raw data are not redistributed here; the scripts fetch and cache them.
+
+## Citation
+
+Zang, H. (2026). Accuracy–Efficiency Trade-offs in Day-Ahead Stream Temperature Forecasting. IEEE BigData 2026 High School Symposium (SP19323).
