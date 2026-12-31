@@ -34,8 +34,10 @@ Ridge also sat on the accuracy–efficiency Pareto frontier: on 7,567 shared tes
 - `code/signed_bootstrap_summary.py` — signed bootstrap win/loss summary
 - `results/artifacts_CALENDAR/` — final v3 outputs behind every headline number above (generated 2026-10-11; ridge micro RMSE 0.543192, LOSO mean 0.54998, matched Pareto 0.586505 on 7,567 station-days)
 - `results/` (top level) — earlier v2 pre-review outputs (`artifacts_SUBMIT`, 2026-09-20), kept for the before/after comparison; their ridge values (0.588 / 0.640 / 0.686) are not the paper numbers
+- `docs/` — station-selection preregistration, addendum, camera-ready and evidence audits
+- `checksums/` — SHA-256 of the frozen Phase I data cache (data itself not published)
+- `phase2/` — Phase II follow-up, **in progress**: E3a complete (Dec 22, 2026), E3b feasibility active with draft protocol amendments; see `phase2/README.md`
 - `paper/` — LaTeX source of the paper
-- `docs/` — station-selection pre-registration and addendum
 
 ## Reproducing
 

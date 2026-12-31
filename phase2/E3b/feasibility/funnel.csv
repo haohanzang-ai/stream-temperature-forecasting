@@ -1,0 +1,10 @@
+Rule,Sites left
+Has a daily mean water temperature series,5286
+Series is primary and daily,5199
+Begins by 2016-10-01 and ends on or after 2025-09-30,1186
+Site type is stream,1004
+Contiguous United States,967
+Not among the 43 gauges in the Phase I preregistration,955
+Not in the 9 HUC8 units of the nine Phase I gauges,940
+Listed in GAGES-II,580
+"Has region, drainage area, storage, runoff and dam count",580

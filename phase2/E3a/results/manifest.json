@@ -1,0 +1,37 @@
+{
+  "experiment": "E3a",
+  "run_id": "20261222_232547",
+  "status": "exploratory; previously examined data",
+  "python": "3.11.1",
+  "numpy": "2.4.6",
+  "pandas": "3.0.5",
+  "scikit_learn": "1.9.0",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "seed": 20261222,
+  "bootstrap_replicates": 10000,
+  "main_block_days": 30,
+  "margin_deg_c": 0.02,
+  "material_reduction": 0.05,
+  "main_harmonics": 2,
+  "data_sha256": {
+    "09380000": "e535ddc972b52013f559379b2dd95805eb41d5d124f2c1677e1f0c10395a3324",
+    "14211720": "9ef61902a2bea582792b90847ff25f7dd0af8806e58622d8b8e2bdbe5cbbf6c7",
+    "03431514": "44094e20c3b208419b7ac4e447b5e927706fd647463bbd842bfd94c8f5c1c22d",
+    "05340500": "0792060a043b81ebd002c1bc6272d581dee794d321fa007a62ddecb05d1d84b4",
+    "12438000": "dc58074207cca704d50e990301d2f127970a0e8ca7d23d493dfd1c31e247256d",
+    "06805500": "29aa250b04773405879de041f5a84d34be47ed43b577a33ca0c9ae2d67eb732d",
+    "03451500": "a3e23cad7d05e4a84ff36b2e212c0a1f32e48bf9eeb58e05e67dded2ee38df31",
+    "09217000": "c1d89cfc6890cb84f019540c98ece92c4cfd453b3745b1ce3408c983049a84ba"
+  },
+  "phase1_check_max_abs_diff": {
+    "Naive": 0.0,
+    "y": 0.0,
+    "Ridge": 0.0
+  },
+  "code_sha256": {
+    "src/e3a_models.py": "f54387adb1602c46423293275860d322b2296d21a6e80597bed2ddeee464e356",
+    "tests/test_e3a.py": "d428f03f48cef1b887f8ee14fb7915a734b2ea9a7e2f8498089269cbc9433f24",
+    "experiments/E3a_damped_persistence/run_e3a.py": "44eb9d62e0f75f9854bfde8ae30ad155b878cc95d3b2031147f2bb89855d77f9",
+    "experiments/E3a_damped_persistence/plan.md": "899f211f23240e0a1fd8f05c636c144871c0402c08d4c5cf442e9d19b875fa50"
+  }
+}

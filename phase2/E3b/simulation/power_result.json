@@ -1,0 +1,22 @@
+{
+ "sufficiency": 0.737,
+ "minimum": 0.743,
+ "decision": "NO-GO",
+ "variant": "agreement, 5%",
+ "code": {
+  "simulate.py": "380a4f69468db7a4294ceb9242deb6e3d434bad3f8c4dcc465bd7b13fa753e5d",
+  "e3b_stats.py": "b1c8ebdb7f1fc065b2fe191859a90500e605d17c835b0f43d36c5a9139692eff",
+  "e3b_studentized.py": "3094e81023f9d13afc0bc28d5670ec314a37d897a3b781d332f668fa55967069",
+  "design_size.py": "eeb0b5021e1fec94a59638fd3d5fbd5404edcde3408b7d866756f1db9a5c6385",
+  "calibration.json": "97f2a605916d130cf9b6d11c4ed80395b70c95633a5bb3543fc685deb5c7a61f",
+  "PLAN.md": "39c24ab0e60ec8e776ccfc534ac9b987fcf609317303c10482eae5ef4fc2eb79",
+  "STATION_SELECTION.md": "2434a63fdc7fbd483e69285a4d48180caaaedce40fd0ac33993f325eb876605d",
+  "cells": "6cd2bbbd97ec52a63ce0d30387377f8f791e71a77cfce8a2fe31279d53582e44",
+  "binding": "feebaef7121bcb6f7e82529d96d3bb823bb98253353a9fcb0f2b55bda2e66073"
+ },
+ "evidence": {
+  "config.json": "59639e330b44ce3eff8f6eebbf69622a6061b267d24f5e326642b8e52f790813",
+  "results.csv": "cb8492bc67bb7c92725e70f0ef4c1a7045b52ac9c8e99bfd253de923f9a19c9d",
+  "one_sided_misses.csv": "66c0893b6e09b3b9ed0806e9e2ce95e1849d1e713f06c883d1573ab5d91d5626"
+ }
+}
