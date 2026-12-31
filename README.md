@@ -40,10 +40,14 @@ Ridge also sat on the accuracy–efficiency Pareto frontier: on 7,567 shared tes
 
 ```bash
 pip install -r requirements.txt
-python code/streamtemp_pareto_analysis_v2.py
+SUBMIT_MODE=1 python code/streamtemp_pareto_analysis_v2.py
 ```
 
-The v3 script expects the per-station data cache written by the v2 run; see the header of `code/streamtemp_pareto_analysis_v3.py` for scope, seeds, and output folders.
+`SUBMIT_MODE=1` is the reduced, disclosed scope behind the paper (2 seeds, 2 rolling folds, 2 configurations per family; outputs in `artifacts_SUBMIT/`). Running without it executes the full design (5 seeds, 4 folds, 6 configurations), which takes hours. `FAST_TEST_MODE=1` is a quick smoke test with throwaway numbers.
+
+Note: `dataretrieval` is capped at 1.4.0 in `requirements.txt` because 1.5.0 removed the `dataretrieval.nwis` module the scripts import. USGS data are fetched live, so a rerun can differ from `results/` if USGS revises or retires a station series.
+
+The v3 script expects the per-station data cache (`data_cache/`) written by the v2 run; see the header of `code/streamtemp_pareto_analysis_v3.py` for scope, seeds, and output folders.
 
 ## Data
 
