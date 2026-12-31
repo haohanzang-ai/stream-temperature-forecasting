@@ -1,0 +1,11 @@
+model,config,rmse,n_rows_full,rmse_matched,n_rows_matched,on_pareto_frontier,on_pareto_frontier_matched
+Naive Persistence,{},0.6886185864793708,8509,0.6890475841904607,7567,True,True
+Seasonal Persistence,{},2.3399962232015428,8509,2.3288351111143144,7567,False,False
+Ridge,{'alpha': 0.01},0.589806839621707,8509,0.5865050414016054,7567,True,True
+Ridge,{'alpha': 0.1},0.5898068704343927,8509,0.5865052675432169,7567,True,True
+RandomForest,"{'n_estimators': 100, 'max_depth': 5}",0.7117617558571486,8509,0.7138607235715568,7567,False,False
+RandomForest,"{'n_estimators': 100, 'max_depth': 10}",0.6290030928765848,8509,0.6291775042364302,7567,False,False
+GBM,"{'n_estimators': 100, 'max_depth': 2, 'learning_rate': 0.1}",0.6798549384003467,8509,0.6809793015558157,7567,False,False
+GBM,"{'n_estimators': 100, 'max_depth': 3, 'learning_rate': 0.1}",0.6601796156473092,8509,0.6607513497291505,7567,False,False
+GRU,"{'hidden_size': 8, 'num_layers': 1}",0.5935136873404183,7567,0.5935136873404183,7567,False,False
+GRU,"{'hidden_size': 16, 'num_layers': 1}",0.5926978072960994,7567,0.5926978072960994,7567,False,False

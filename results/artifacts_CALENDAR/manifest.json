@@ -1,0 +1,181 @@
+{
+  "generated_at_utc": "2026-10-11T19:55:27.680507",
+  "run_mode": "V3_CALENDAR at SUBMIT scope (real numbers)",
+  "script": "streamtemp_pareto_analysis_v3.py",
+  "script_sha256": "a6b95c64cbcd919c4dbd585e05987387dd1284bd1b787a10c17fe1516ddcc401",
+  "derived_from_v2_sha256": "2fcc9fb5e49dda486226026554b7fee87f25aba142909689c13b6324ead1e9ed",
+  "python_version": "3.11.1",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "main_stations": {
+    "09380000": [
+      "Colorado River at Lees Ferry, AZ",
+      "Southwest arid",
+      true
+    ],
+    "14211720": [
+      "Willamette River at Portland, OR",
+      "Pacific NW maritime",
+      false
+    ],
+    "03431514": [
+      "Cumberland River near Bordeaux, TN",
+      "Southeast/Interior",
+      null
+    ],
+    "05340500": [
+      "St. Croix River at St. Croix Falls, WI",
+      "Upper Midwest",
+      null
+    ],
+    "12438000": [
+      "Columbia River at Bridgeport, WA",
+      "Pacific NW (regulated)",
+      true
+    ],
+    "06805500": [
+      "Platte River at Louisville, NE",
+      "Great Plains",
+      null
+    ],
+    "03451500": [
+      "French Broad River at Asheville, NC",
+      "Southeast/Appalachian",
+      false
+    ],
+    "09217000": [
+      "Green River near Green River, WY",
+      "Rocky Mountain snowmelt",
+      null
+    ]
+  },
+  "loso_only_station": {
+    "08279500": [
+      "Rio Grande at Embudo, NM",
+      "Southern Rockies snowmelt",
+      null
+    ]
+  },
+  "start_date": "2005-01-01",
+  "end_date": "2025-12-31",
+  "data_cache_files": {
+    "09380000": {
+      "file": "data_cache\\09380000_2005-01-01_2025-12-31.pkl",
+      "sha256": "e535ddc972b52013f559379b2dd95805eb41d5d124f2c1677e1f0c10395a3324",
+      "modified_utc": "2026-09-21T01:13:13.830134"
+    },
+    "14211720": {
+      "file": "data_cache\\14211720_2005-01-01_2025-12-31.pkl",
+      "sha256": "9ef61902a2bea582792b90847ff25f7dd0af8806e58622d8b8e2bdbe5cbbf6c7",
+      "modified_utc": "2026-09-21T01:13:14.884346"
+    },
+    "03431514": {
+      "file": "data_cache\\03431514_2005-01-01_2025-12-31.pkl",
+      "sha256": "44094e20c3b208419b7ac4e447b5e927706fd647463bbd842bfd94c8f5c1c22d",
+      "modified_utc": "2026-09-21T01:13:15.998067"
+    },
+    "05340500": {
+      "file": "data_cache\\05340500_2005-01-01_2025-12-31.pkl",
+      "sha256": "0792060a043b81ebd002c1bc6272d581dee794d321fa007a62ddecb05d1d84b4",
+      "modified_utc": "2026-09-21T01:13:17.070201"
+    },
+    "12438000": {
+      "file": "data_cache\\12438000_2005-01-01_2025-12-31.pkl",
+      "sha256": "dc58074207cca704d50e990301d2f127970a0e8ca7d23d493dfd1c31e247256d",
+      "modified_utc": "2026-09-21T01:13:17.920926"
+    },
+    "06805500": {
+      "file": "data_cache\\06805500_2005-01-01_2025-12-31.pkl",
+      "sha256": "29aa250b04773405879de041f5a84d34be47ed43b577a33ca0c9ae2d67eb732d",
+      "modified_utc": "2026-09-21T01:13:18.734748"
+    },
+    "03451500": {
+      "file": "data_cache\\03451500_2005-01-01_2025-12-31.pkl",
+      "sha256": "a3e23cad7d05e4a84ff36b2e212c0a1f32e48bf9eeb58e05e67dded2ee38df31",
+      "modified_utc": "2026-09-21T01:13:19.568661"
+    },
+    "09217000": {
+      "file": "data_cache\\09217000_2005-01-01_2025-12-31.pkl",
+      "sha256": "c1d89cfc6890cb84f019540c98ece92c4cfd453b3745b1ce3408c983049a84ba",
+      "modified_utc": "2026-09-21T01:13:20.394139"
+    },
+    "08279500": {
+      "file": "data_cache\\08279500_2005-01-01_2025-12-31.pkl",
+      "sha256": "effa5bcc8b362d5d101e568305cc4ec56c809cd31c62b35f6546f664e2db0196",
+      "modified_utc": "2026-09-21T01:13:20.910591"
+    }
+  },
+  "feature_construction": "calendar: each station reindexed to a complete daily calendar; lag_k = value k calendar days earlier; 7-day rolling mean/std require all 7 previous days; lag_365 = 365 days earlier; targets with any missing required input are excluded; no imputation",
+  "gru_window_rule": "14 consecutive calendar days ending the day before the target",
+  "bootstrap_block_meaning": "10 consecutive retained rows",
+  "bootstrap_uses_seed": 42,
+  "random_seeds": [
+    42,
+    43
+  ],
+  "n_rolling_folds": 2,
+  "bootstrap_n_replicates": 1000,
+  "timed_predictions": 2000,
+  "warmup_predictions": 100,
+  "ridge_grid": [
+    {
+      "alpha": 0.01
+    },
+    {
+      "alpha": 0.1
+    }
+  ],
+  "rf_grid": [
+    {
+      "n_estimators": 100,
+      "max_depth": 5
+    },
+    {
+      "n_estimators": 100,
+      "max_depth": 10
+    }
+  ],
+  "gbm_grid": [
+    {
+      "n_estimators": 100,
+      "max_depth": 2,
+      "learning_rate": 0.1
+    },
+    {
+      "n_estimators": 100,
+      "max_depth": 3,
+      "learning_rate": 0.1
+    }
+  ],
+  "gru_grid": [
+    {
+      "hidden_size": 8,
+      "num_layers": 1
+    },
+    {
+      "hidden_size": 16,
+      "num_layers": 1
+    }
+  ],
+  "gru_max_epochs": 40,
+  "gru_patience": 10,
+  "lag_window": 14,
+  "rolling_fold_test_fraction": 0.15,
+  "gru_cv_stations": [
+    "09380000",
+    "14211720",
+    "05340500",
+    "06805500"
+  ],
+  "gru_cv_station_rule": "pre-specified before any model fit: one main station from each of four hydroclimatic classes -- Southwest arid (09380000), Pacific NW maritime (14211720), Upper Midwest (05340500), Great Plains (06805500)",
+  "tabular_features": [
+    "lag_1",
+    "lag_2",
+    "lag_3",
+    "lag_7",
+    "roll_mean_7",
+    "roll_std_7",
+    "doy_sin",
+    "doy_cos"
+  ],
+  "latency_protocol": "single-threaded single-row prediction on a pre-extracted NumPy array; warm-up discarded; desktop-CPU proxy, not embedded hardware"
+}

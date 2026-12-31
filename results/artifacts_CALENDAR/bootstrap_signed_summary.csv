@@ -1,0 +1,9 @@
+model_a,model_b,wins_a,wins_b,not_significant
+Ridge,NaivePersistence,16,0,0
+RandomForest,NaivePersistence,10,2,4
+RandomForest,Ridge,0,16,0
+RandomForest,GBM,4,2,10
+GBM,NaivePersistence,9,1,6
+GBM,Ridge,0,16,0
+SeasonalPersistence,NaivePersistence,0,16,0
+GRU,NaivePersistence_GRUaligned,3,5,0

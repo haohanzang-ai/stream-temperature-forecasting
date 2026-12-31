@@ -1,0 +1,372 @@
+*** v3 CALENDAR-CORRECTED run at the accepted paper's SUBMIT scope. ***
+*** Writing to ./artifacts_CALENDAR/ ***
+=== streamtemp_pareto_analysis_v3.py run started 2026-10-11T19:55:26.167039 UTC ===
+Wrote artifacts_CALENDAR/manifest.json, requirements_frozen.txt
+
+======================================================================
+STEP 1: load cleaned data (same snapshot as v2)
+======================================================================
+
+Loading site 09380000 -- Colorado River at Lees Ferry, AZ (Southwest arid)
+  (loaded 7600 cleaned rows from cache data_cache\09380000_2005-01-01_2025-12-31.pkl)
+
+Loading site 14211720 -- Willamette River at Portland, OR (Pacific NW maritime)
+  (loaded 6426 cleaned rows from cache data_cache\14211720_2005-01-01_2025-12-31.pkl)
+
+Loading site 03431514 -- Cumberland River near Bordeaux, TN (Southeast/Interior)
+  (loaded 7532 cleaned rows from cache data_cache\03431514_2005-01-01_2025-12-31.pkl)
+
+Loading site 05340500 -- St. Croix River at St. Croix Falls, WI (Upper Midwest)
+  (loaded 7275 cleaned rows from cache data_cache\05340500_2005-01-01_2025-12-31.pkl)
+
+Loading site 12438000 -- Columbia River at Bridgeport, WA (Pacific NW (regulated))
+  (loaded 3121 cleaned rows from cache data_cache\12438000_2005-01-01_2025-12-31.pkl)
+
+Loading site 06805500 -- Platte River at Louisville, NE (Great Plains)
+  (loaded 3896 cleaned rows from cache data_cache\06805500_2005-01-01_2025-12-31.pkl)
+
+Loading site 03451500 -- French Broad River at Asheville, NC (Southeast/Appalachian)
+  (loaded 4448 cleaned rows from cache data_cache\03451500_2005-01-01_2025-12-31.pkl)
+
+Loading site 09217000 -- Green River near Green River, WY (Rocky Mountain snowmelt)
+  (loaded 3891 cleaned rows from cache data_cache\09217000_2005-01-01_2025-12-31.pkl)
+
+Loading site 08279500 -- Rio Grande at Embudo, NM (Southern Rockies snowmelt)
+  (loaded 713 cleaned rows from cache data_cache\08279500_2005-01-01_2025-12-31.pkl)
+
+======================================================================
+STEP 2: CALENDAR features + gap audit
+======================================================================
+ site_no      role  completeness_pct  v2_scored_rows  v2_rows_7day_window_not_7_days  v2_pct_rows_with_wrong_features  v3_valid_rows
+03431514      main             98.20            7525                             242                             3.22           7283
+03451500      main             99.02            4441                              35                             0.79           4406
+05340500      main             94.85            7268                             212                             2.92           7056
+06805500      main             57.73            3889                             367                             9.44           3522
+09217000      main             57.39            3884                             140                             3.60           3744
+09380000      main             99.09            7593                             294                             3.87           7299
+12438000      main             69.39            3114                             132                             4.24           2982
+14211720      main             83.78            6419                             198                             3.08           6221
+08279500 LOSO-only             93.69             706                             156                            22.10            550
+
+ACROSS 8 MAIN STATIONS: 1620 of 44133 v2-scored rows (3.67%) had a 7-day lag window that was not 7 calendar days.
+v3 keeps 42513 calendar-valid rows.
+Wrote artifacts_CALENDAR/gap_audit.csv
+
+======================================================================
+STEP 3: WITHIN-STATION rolling-origin CV
+======================================================================
+
+--- Station 03431514 (Cumberland River near Bordeaux, TN) ---
+  2 rolling-origin folds constructed.
+  Fold 0: cutoff=2011-04-25 train=2161 test=1093
+    (seasonal persistence used lag_1 fallback for 16 rows)
+  03431514 fold0 Naive Persistence   R^2= 0.9972  RMSE= 0.374 degC  MAE= 0.288 degC  n=1093
+  03431514 fold0 Seasonal Persistence R^2= 0.8245  RMSE= 2.974 degC  MAE= 2.330 degC  n=1093
+  03431514 fold0 Ridge(seed=42)      R^2= 0.9980  RMSE= 0.314 degC  MAE= 0.241 degC  n=1093
+  03431514 fold0 RandomForest(seed=42) R^2= 0.9970  RMSE= 0.391 degC  MAE= 0.297 degC  n=1093
+  03431514 fold0 GBM(seed=42)        R^2= 0.9972  RMSE= 0.373 degC  MAE= 0.285 degC  n=1093
+  03431514 fold0 Ridge(seed=43)      R^2= 0.9980  RMSE= 0.314 degC  MAE= 0.241 degC  n=1093
+  03431514 fold0 RandomForest(seed=43) R^2= 0.9969  RMSE= 0.392 degC  MAE= 0.300 degC  n=1093
+  03431514 fold0 GBM(seed=43)        R^2= 0.9972  RMSE= 0.374 degC  MAE= 0.285 degC  n=1093
+  Fold 1: cutoff=2018-08-28 train=4756 test=1115
+    (seasonal persistence used lag_1 fallback for 9 rows)
+  03431514 fold1 Naive Persistence   R^2= 0.9976  RMSE= 0.326 degC  MAE= 0.251 degC  n=1115
+  03431514 fold1 Seasonal Persistence R^2= 0.9100  RMSE= 1.994 degC  MAE= 1.549 degC  n=1115
+  03431514 fold1 Ridge(seed=42)      R^2= 0.9982  RMSE= 0.281 degC  MAE= 0.216 degC  n=1115
+  03431514 fold1 RandomForest(seed=42) R^2= 0.9978  RMSE= 0.310 degC  MAE= 0.241 degC  n=1115
+  03431514 fold1 GBM(seed=42)        R^2= 0.9978  RMSE= 0.310 degC  MAE= 0.240 degC  n=1115
+  03431514 fold1 Ridge(seed=43)      R^2= 0.9982  RMSE= 0.281 degC  MAE= 0.216 degC  n=1115
+  03431514 fold1 RandomForest(seed=43) R^2= 0.9978  RMSE= 0.309 degC  MAE= 0.240 degC  n=1115
+  03431514 fold1 GBM(seed=43)        R^2= 0.9978  RMSE= 0.310 degC  MAE= 0.240 degC  n=1115
+
+--- Station 03451500 (French Broad River at Asheville, NC) ---
+  2 rolling-origin folds constructed.
+  Fold 0: cutoff=2017-05-28 train=1306 test=672
+    (seasonal persistence used lag_1 fallback for 32 rows)
+  03451500 fold0 Naive Persistence   R^2= 0.9857  RMSE= 0.820 degC  MAE= 0.613 degC  n=672
+  03451500 fold0 Seasonal Persistence R^2= 0.8046  RMSE= 3.031 degC  MAE= 2.278 degC  n=672
+  03451500 fold0 Ridge(seed=42)      R^2= 0.9907  RMSE= 0.660 degC  MAE= 0.501 degC  n=672
+  03451500 fold0 RandomForest(seed=42) R^2= 0.9859  RMSE= 0.813 degC  MAE= 0.632 degC  n=672
+  03451500 fold0 GBM(seed=42)        R^2= 0.9861  RMSE= 0.809 degC  MAE= 0.626 degC  n=672
+  03451500 fold0 Ridge(seed=43)      R^2= 0.9907  RMSE= 0.660 degC  MAE= 0.501 degC  n=672
+  03451500 fold0 RandomForest(seed=43) R^2= 0.9855  RMSE= 0.824 degC  MAE= 0.638 degC  n=672
+  03451500 fold0 GBM(seed=43)        R^2= 0.9861  RMSE= 0.810 degC  MAE= 0.626 degC  n=672
+  Fold 1: cutoff=2021-09-13 train=2875 test=662
+  03451500 fold1 Naive Persistence   R^2= 0.9799  RMSE= 0.904 degC  MAE= 0.688 degC  n=662
+  03451500 fold1 Seasonal Persistence R^2= 0.8131  RMSE= 2.755 degC  MAE= 2.153 degC  n=662
+  03451500 fold1 Ridge(seed=42)      R^2= 0.9866  RMSE= 0.737 degC  MAE= 0.543 degC  n=662
+  03451500 fold1 RandomForest(seed=42) R^2= 0.9843  RMSE= 0.799 degC  MAE= 0.591 degC  n=662
+  03451500 fold1 GBM(seed=42)        R^2= 0.9829  RMSE= 0.833 degC  MAE= 0.622 degC  n=662
+  03451500 fold1 Ridge(seed=43)      R^2= 0.9866  RMSE= 0.737 degC  MAE= 0.543 degC  n=662
+  03451500 fold1 RandomForest(seed=43) R^2= 0.9837  RMSE= 0.812 degC  MAE= 0.600 degC  n=662
+  03451500 fold1 GBM(seed=43)        R^2= 0.9829  RMSE= 0.832 degC  MAE= 0.622 degC  n=662
+
+--- Station 05340500 (St. Croix River at St. Croix Falls, WI) ---
+  2 rolling-origin folds constructed.
+  Fold 0: cutoff=2011-04-25 train=2103 test=1097
+    (seasonal persistence used lag_1 fallback for 30 rows)
+  05340500 fold0 Naive Persistence   R^2= 0.9951  RMSE= 0.670 degC  MAE= 0.440 degC  n=1097
+  05340500 fold0 Seasonal Persistence R^2= 0.8916  RMSE= 3.164 degC  MAE= 2.007 degC  n=1097
+  05340500 fold0 Ridge(seed=42)      R^2= 0.9974  RMSE= 0.494 degC  MAE= 0.343 degC  n=1097
+  05340500 fold0 RandomForest(seed=42) R^2= 0.9961  RMSE= 0.602 degC  MAE= 0.431 degC  n=1097
+  05340500 fold0 GBM(seed=42)        R^2= 0.9955  RMSE= 0.644 degC  MAE= 0.470 degC  n=1097
+  05340500 fold0 GRU(seed=42)        R^2= 0.9938  RMSE= 0.764 degC  MAE= 0.495 degC  n=1065
+  05340500 fold0 Ridge(seed=43)      R^2= 0.9974  RMSE= 0.494 degC  MAE= 0.343 degC  n=1097
+  05340500 fold0 RandomForest(seed=43) R^2= 0.9961  RMSE= 0.600 degC  MAE= 0.430 degC  n=1097
+  05340500 fold0 GBM(seed=43)        R^2= 0.9955  RMSE= 0.645 degC  MAE= 0.470 degC  n=1097
+  05340500 fold0 GRU(seed=43)        R^2= 0.9940  RMSE= 0.753 degC  MAE= 0.515 degC  n=1065
+  Fold 1: cutoff=2018-08-28 train=4574 test=979
+    (seasonal persistence used lag_1 fallback for 48 rows)
+  05340500 fold1 Naive Persistence   R^2= 0.9945  RMSE= 0.698 degC  MAE= 0.477 degC  n=979
+  05340500 fold1 Seasonal Persistence R^2= 0.9151  RMSE= 2.742 degC  MAE= 1.921 degC  n=979
+  05340500 fold1 Ridge(seed=42)      R^2= 0.9974  RMSE= 0.478 degC  MAE= 0.341 degC  n=979
+  05340500 fold1 RandomForest(seed=42) R^2= 0.9964  RMSE= 0.566 degC  MAE= 0.388 degC  n=979
+  05340500 fold1 GBM(seed=42)        R^2= 0.9956  RMSE= 0.624 degC  MAE= 0.424 degC  n=979
+  05340500 fold1 GRU(seed=42)        R^2= 0.9962  RMSE= 0.578 degC  MAE= 0.407 degC  n=883
+  05340500 fold1 Ridge(seed=43)      R^2= 0.9974  RMSE= 0.478 degC  MAE= 0.341 degC  n=979
+  05340500 fold1 RandomForest(seed=43) R^2= 0.9963  RMSE= 0.569 degC  MAE= 0.392 degC  n=979
+  05340500 fold1 GBM(seed=43)        R^2= 0.9956  RMSE= 0.624 degC  MAE= 0.424 degC  n=979
+  05340500 fold1 GRU(seed=43)        R^2= 0.9964  RMSE= 0.568 degC  MAE= 0.412 degC  n=883
+
+--- Station 06805500 (Platte River at Louisville, NE) ---
+  2 rolling-origin folds constructed.
+  Fold 0: cutoff=2012-12-01 train=1004 test=553
+    (seasonal persistence used lag_1 fallback for 10 rows)
+  06805500 fold0 Naive Persistence   R^2= 0.9445  RMSE= 1.480 degC  MAE= 1.118 degC  n=553
+  06805500 fold0 Seasonal Persistence R^2= 0.5452  RMSE= 4.236 degC  MAE= 3.361 degC  n=553
+  06805500 fold0 Ridge(seed=42)      R^2= 0.9583  RMSE= 1.283 degC  MAE= 0.985 degC  n=553
+  06805500 fold0 RandomForest(seed=42) R^2= 0.9483  RMSE= 1.429 degC  MAE= 1.098 degC  n=553
+  06805500 fold0 GBM(seed=42)        R^2= 0.9501  RMSE= 1.403 degC  MAE= 1.074 degC  n=553
+  06805500 fold0 GRU(seed=42)        R^2= 0.8511  RMSE= 2.151 degC  MAE= 1.663 degC  n=489
+  06805500 fold0 Ridge(seed=43)      R^2= 0.9583  RMSE= 1.283 degC  MAE= 0.985 degC  n=553
+  06805500 fold0 RandomForest(seed=43) R^2= 0.9480  RMSE= 1.433 degC  MAE= 1.087 degC  n=553
+  06805500 fold0 GBM(seed=43)        R^2= 0.9501  RMSE= 1.403 degC  MAE= 1.073 degC  n=553
+  06805500 fold0 GRU(seed=43)        R^2= 0.8589  RMSE= 2.094 degC  MAE= 1.633 degC  n=489
+  Fold 1: cutoff=2019-05-16 train=2269 test=469
+    (seasonal persistence used lag_1 fallback for 37 rows)
+  06805500 fold1 Naive Persistence   R^2= 0.9457  RMSE= 1.368 degC  MAE= 1.022 degC  n=469
+  06805500 fold1 Seasonal Persistence R^2= 0.6492  RMSE= 3.477 degC  MAE= 2.597 degC  n=469
+  06805500 fold1 Ridge(seed=42)      R^2= 0.9629  RMSE= 1.131 degC  MAE= 0.868 degC  n=469
+  06805500 fold1 RandomForest(seed=42) R^2= 0.9547  RMSE= 1.250 degC  MAE= 0.974 degC  n=469
+  06805500 fold1 GBM(seed=42)        R^2= 0.9524  RMSE= 1.281 degC  MAE= 0.992 degC  n=469
+  06805500 fold1 GRU(seed=42)        R^2= 0.9532  RMSE= 1.201 degC  MAE= 0.931 degC  n=370
+  06805500 fold1 Ridge(seed=43)      R^2= 0.9629  RMSE= 1.131 degC  MAE= 0.868 degC  n=469
+  06805500 fold1 RandomForest(seed=43) R^2= 0.9539  RMSE= 1.260 degC  MAE= 0.980 degC  n=469
+  06805500 fold1 GBM(seed=43)        R^2= 0.9524  RMSE= 1.281 degC  MAE= 0.992 degC  n=469
+  06805500 fold1 GRU(seed=43)        R^2= 0.9523  RMSE= 1.213 degC  MAE= 0.937 degC  n=370
+
+--- Station 09217000 (Green River near Green River, WY) ---
+  2 rolling-origin folds constructed.
+  Fold 0: cutoff=2012-11-10 train=1327 test=632
+    (seasonal persistence used lag_1 fallback for 23 rows)
+  09217000 fold0 Naive Persistence   R^2= 0.9731  RMSE= 0.970 degC  MAE= 0.744 degC  n=632
+  09217000 fold0 Seasonal Persistence R^2= 0.7832  RMSE= 2.755 degC  MAE= 2.135 degC  n=632
+  09217000 fold0 Ridge(seed=42)      R^2= 0.9801  RMSE= 0.834 degC  MAE= 0.636 degC  n=632
+  09217000 fold0 RandomForest(seed=42) R^2= 0.9753  RMSE= 0.930 degC  MAE= 0.727 degC  n=632
+  09217000 fold0 GBM(seed=42)        R^2= 0.9763  RMSE= 0.911 degC  MAE= 0.708 degC  n=632
+  09217000 fold0 Ridge(seed=43)      R^2= 0.9801  RMSE= 0.834 degC  MAE= 0.636 degC  n=632
+  09217000 fold0 RandomForest(seed=43) R^2= 0.9755  RMSE= 0.927 degC  MAE= 0.723 degC  n=632
+  09217000 fold0 GBM(seed=43)        R^2= 0.9762  RMSE= 0.913 degC  MAE= 0.710 degC  n=632
+  Fold 1: cutoff=2019-05-08 train=2645 test=320
+    (seasonal persistence used lag_1 fallback for 172 rows)
+  09217000 fold1 Naive Persistence   R^2= 0.9278  RMSE= 1.170 degC  MAE= 0.834 degC  n=320
+  09217000 fold1 Seasonal Persistence R^2= 0.6594  RMSE= 2.542 degC  MAE= 1.693 degC  n=320
+  09217000 fold1 Ridge(seed=42)      R^2= 0.9514  RMSE= 0.960 degC  MAE= 0.676 degC  n=320
+  09217000 fold1 RandomForest(seed=42) R^2= 0.9377  RMSE= 1.087 degC  MAE= 0.785 degC  n=320
+  09217000 fold1 GBM(seed=42)        R^2= 0.9376  RMSE= 1.088 degC  MAE= 0.792 degC  n=320
+  09217000 fold1 Ridge(seed=43)      R^2= 0.9514  RMSE= 0.960 degC  MAE= 0.676 degC  n=320
+  09217000 fold1 RandomForest(seed=43) R^2= 0.9383  RMSE= 1.082 degC  MAE= 0.789 degC  n=320
+  09217000 fold1 GBM(seed=43)        R^2= 0.9371  RMSE= 1.092 degC  MAE= 0.797 degC  n=320
+
+--- Station 09380000 (Colorado River at Lees Ferry, AZ) ---
+  2 rolling-origin folds constructed.
+  Fold 0: cutoff=2011-04-25 train=2216 test=1125
+  09380000 fold0 Naive Persistence   R^2= 0.9875  RMSE= 0.197 degC  MAE= 0.140 degC  n=1125
+  09380000 fold0 Seasonal Persistence R^2=-0.2273  RMSE= 1.951 degC  MAE= 1.457 degC  n=1125
+  09380000 fold0 Ridge(seed=42)      R^2= 0.9885  RMSE= 0.188 degC  MAE= 0.141 degC  n=1125
+  09380000 fold0 RandomForest(seed=42) R^2= 0.9822  RMSE= 0.235 degC  MAE= 0.175 degC  n=1125
+  09380000 fold0 GBM(seed=42)        R^2= 0.9851  RMSE= 0.215 degC  MAE= 0.160 degC  n=1125
+  09380000 fold0 GRU(seed=42)        R^2= 0.9853  RMSE= 0.216 degC  MAE= 0.159 degC  n=1072
+  09380000 fold0 Ridge(seed=43)      R^2= 0.9885  RMSE= 0.188 degC  MAE= 0.141 degC  n=1125
+  09380000 fold0 RandomForest(seed=43) R^2= 0.9813  RMSE= 0.241 degC  MAE= 0.178 degC  n=1125
+  09380000 fold0 GBM(seed=43)        R^2= 0.9852  RMSE= 0.214 degC  MAE= 0.160 degC  n=1125
+  09380000 fold0 GRU(seed=43)        R^2= 0.9837  RMSE= 0.227 degC  MAE= 0.169 degC  n=1072
+  Fold 1: cutoff=2018-08-28 train=4836 test=1141
+  09380000 fold1 Naive Persistence   R^2= 0.9893  RMSE= 0.228 degC  MAE= 0.161 degC  n=1141
+  09380000 fold1 Seasonal Persistence R^2= 0.3386  RMSE= 1.789 degC  MAE= 1.376 degC  n=1141
+  09380000 fold1 Ridge(seed=42)      R^2= 0.9903  RMSE= 0.217 degC  MAE= 0.155 degC  n=1141
+  09380000 fold1 RandomForest(seed=42) R^2= 0.9853  RMSE= 0.267 degC  MAE= 0.184 degC  n=1141
+  09380000 fold1 GBM(seed=42)        R^2= 0.9864  RMSE= 0.257 degC  MAE= 0.176 degC  n=1141
+  09380000 fold1 GRU(seed=42)        R^2= 0.9868  RMSE= 0.253 degC  MAE= 0.183 degC  n=1113
+  09380000 fold1 Ridge(seed=43)      R^2= 0.9903  RMSE= 0.217 degC  MAE= 0.155 degC  n=1141
+  09380000 fold1 RandomForest(seed=43) R^2= 0.9851  RMSE= 0.268 degC  MAE= 0.185 degC  n=1141
+  09380000 fold1 GBM(seed=43)        R^2= 0.9864  RMSE= 0.257 degC  MAE= 0.176 degC  n=1141
+  09380000 fold1 GRU(seed=43)        R^2= 0.9828  RMSE= 0.289 degC  MAE= 0.199 degC  n=1113
+
+--- Station 12438000 (Columbia River at Bridgeport, WA) ---
+  2 rolling-origin folds constructed.
+  Fold 0: cutoff=2017-04-13 train=1032 test=439
+  12438000 fold0 Naive Persistence   R^2= 0.9980  RMSE= 0.179 degC  MAE= 0.139 degC  n=439
+  12438000 fold0 Seasonal Persistence R^2= 0.9292  RMSE= 1.062 degC  MAE= 0.772 degC  n=439
+  12438000 fold0 Ridge(seed=42)      R^2= 0.9987  RMSE= 0.145 degC  MAE= 0.103 degC  n=439
+  12438000 fold0 RandomForest(seed=42) R^2= 0.9983  RMSE= 0.163 degC  MAE= 0.120 degC  n=439
+  12438000 fold0 GBM(seed=42)        R^2= 0.9984  RMSE= 0.160 degC  MAE= 0.120 degC  n=439
+  12438000 fold0 Ridge(seed=43)      R^2= 0.9987  RMSE= 0.145 degC  MAE= 0.103 degC  n=439
+  12438000 fold0 RandomForest(seed=43) R^2= 0.9983  RMSE= 0.166 degC  MAE= 0.121 degC  n=439
+  12438000 fold0 GBM(seed=43)        R^2= 0.9984  RMSE= 0.160 degC  MAE= 0.120 degC  n=439
+  Fold 1: cutoff=2021-07-30 train=2028 test=386
+  12438000 fold1 Naive Persistence   R^2= 0.9988  RMSE= 0.166 degC  MAE= 0.129 degC  n=386
+  12438000 fold1 Seasonal Persistence R^2= 0.9451  RMSE= 1.127 degC  MAE= 0.930 degC  n=386
+  12438000 fold1 Ridge(seed=42)      R^2= 0.9992  RMSE= 0.134 degC  MAE= 0.104 degC  n=386
+  12438000 fold1 RandomForest(seed=42) R^2= 0.9990  RMSE= 0.153 degC  MAE= 0.117 degC  n=386
+  12438000 fold1 GBM(seed=42)        R^2= 0.9990  RMSE= 0.149 degC  MAE= 0.117 degC  n=386
+  12438000 fold1 Ridge(seed=43)      R^2= 0.9992  RMSE= 0.134 degC  MAE= 0.104 degC  n=386
+  12438000 fold1 RandomForest(seed=43) R^2= 0.9990  RMSE= 0.153 degC  MAE= 0.117 degC  n=386
+  12438000 fold1 GBM(seed=43)        R^2= 0.9990  RMSE= 0.149 degC  MAE= 0.117 degC  n=386
+
+--- Station 14211720 (Willamette River at Portland, OR) ---
+  2 rolling-origin folds constructed.
+  Fold 0: cutoff=2011-04-25 train=1025 test=1085
+    (seasonal persistence used lag_1 fallback for 7 rows)
+  14211720 fold0 Naive Persistence   R^2= 0.9962  RMSE= 0.351 degC  MAE= 0.262 degC  n=1085
+  14211720 fold0 Seasonal Persistence R^2= 0.8942  RMSE= 1.840 degC  MAE= 1.388 degC  n=1085
+  14211720 fold0 Ridge(seed=42)      R^2= 0.9983  RMSE= 0.236 degC  MAE= 0.173 degC  n=1085
+  14211720 fold0 RandomForest(seed=42) R^2= 0.9966  RMSE= 0.329 degC  MAE= 0.245 degC  n=1085
+  14211720 fold0 GBM(seed=42)        R^2= 0.9963  RMSE= 0.345 degC  MAE= 0.262 degC  n=1085
+  14211720 fold0 GRU(seed=42)        R^2= 0.9661  RMSE= 1.032 degC  MAE= 0.792 degC  n=959
+  14211720 fold0 Ridge(seed=43)      R^2= 0.9983  RMSE= 0.236 degC  MAE= 0.173 degC  n=1085
+  14211720 fold0 RandomForest(seed=43) R^2= 0.9965  RMSE= 0.334 degC  MAE= 0.246 degC  n=1085
+  14211720 fold0 GBM(seed=43)        R^2= 0.9963  RMSE= 0.346 degC  MAE= 0.262 degC  n=1085
+  14211720 fold0 GRU(seed=43)        R^2= 0.9788  RMSE= 0.816 degC  MAE= 0.625 degC  n=959
+  Fold 1: cutoff=2018-08-28 train=3627 test=1125
+    (seasonal persistence used lag_1 fallback for 2 rows)
+  14211720 fold1 Naive Persistence   R^2= 0.9972  RMSE= 0.319 degC  MAE= 0.247 degC  n=1125
+  14211720 fold1 Seasonal Persistence R^2= 0.9231  RMSE= 1.668 degC  MAE= 1.297 degC  n=1125
+  14211720 fold1 Ridge(seed=42)      R^2= 0.9988  RMSE= 0.205 degC  MAE= 0.159 degC  n=1125
+  14211720 fold1 RandomForest(seed=42) R^2= 0.9981  RMSE= 0.265 degC  MAE= 0.206 degC  n=1125
+  14211720 fold1 GBM(seed=42)        R^2= 0.9977  RMSE= 0.291 degC  MAE= 0.229 degC  n=1125
+  14211720 fold1 GRU(seed=42)        R^2= 0.9979  RMSE= 0.276 degC  MAE= 0.217 degC  n=1069
+  14211720 fold1 Ridge(seed=43)      R^2= 0.9988  RMSE= 0.205 degC  MAE= 0.159 degC  n=1125
+  14211720 fold1 RandomForest(seed=43) R^2= 0.9981  RMSE= 0.264 degC  MAE= 0.206 degC  n=1125
+  14211720 fold1 GBM(seed=43)        R^2= 0.9977  RMSE= 0.291 degC  MAE= 0.229 degC  n=1125
+  14211720 fold1 GRU(seed=43)        R^2= 0.9978  RMSE= 0.284 degC  MAE= 0.225 degC  n=1069
+
+Signed bootstrap summary (A = model_a better):
+            model_a                     model_b  wins_a  wins_b  not_significant
+              Ridge            NaivePersistence      16       0                0
+       RandomForest            NaivePersistence      10       2                4
+       RandomForest                       Ridge       0      16                0
+       RandomForest                         GBM       4       2               10
+                GBM            NaivePersistence       9       1                6
+                GBM                       Ridge       0      16                0
+SeasonalPersistence            NaivePersistence       0      16                0
+                GRU NaivePersistence_GRUaligned       3       5                0
+  GBM(seed=42)               micro=0.631 macro=0.606 worst=1.342
+  GBM(seed=43)               micro=0.631 macro=0.606 worst=1.342
+  GRU(seed=42)               micro=0.839 macro=0.809 worst=1.676
+  GRU(seed=43)               micro=0.796 macro=0.781 worst=1.654
+  Naive Persistence          micro=0.667 macro=0.639 worst=1.424
+  RandomForest(seed=42)      micro=0.623 macro=0.599 worst=1.339
+  RandomForest(seed=43)      micro=0.626 macro=0.602 worst=1.346
+  Ridge(seed=42)             micro=0.543 macro=0.519 worst=1.207
+  Ridge(seed=43)             micro=0.543 macro=0.519 worst=1.207
+  Seasonal Persistence       micro=2.519 macro=2.444 worst=3.856
+
+======================================================================
+STEP 4: LEAVE-ONE-STATION-OUT
+======================================================================
+
+--- LOSO: held out 09380000, trained on 7 stations, test rows=7299 ---
+  LOSO 09380000 Ridge                R^2= 0.9860  RMSE= 0.285 degC  MAE= 0.212 degC  n=7299
+  LOSO 09380000 RandomForest         R^2= 0.9889  RMSE= 0.253 degC  MAE= 0.180 degC  n=7299
+  LOSO 09380000 GBM                  R^2= 0.9853  RMSE= 0.292 degC  MAE= 0.218 degC  n=7299
+  LOSO 09380000 Naive                R^2= 0.9903  RMSE= 0.237 degC  MAE= 0.162 degC  n=7299
+  LOSO 09380000 Seasonal             R^2= 0.5809  RMSE= 1.557 degC  MAE= 1.073 degC  n=7299
+
+--- LOSO: held out 14211720, trained on 7 stations, test rows=6221 ---
+  LOSO 14211720 Ridge                R^2= 0.9981  RMSE= 0.260 degC  MAE= 0.198 degC  n=6221
+  LOSO 14211720 RandomForest         R^2= 0.9975  RMSE= 0.301 degC  MAE= 0.231 degC  n=6221
+  LOSO 14211720 GBM                  R^2= 0.9971  RMSE= 0.323 degC  MAE= 0.245 degC  n=6221
+  LOSO 14211720 Naive                R^2= 0.9968  RMSE= 0.339 degC  MAE= 0.258 degC  n=6221
+  LOSO 14211720 Seasonal             R^2= 0.8948  RMSE= 1.944 degC  MAE= 1.435 degC  n=6221
+
+--- LOSO: held out 03431514, trained on 7 stations, test rows=7283 ---
+  LOSO 03431514 Ridge                R^2= 0.9978  RMSE= 0.329 degC  MAE= 0.254 degC  n=7283
+  LOSO 03431514 RandomForest         R^2= 0.9962  RMSE= 0.433 degC  MAE= 0.329 degC  n=7283
+  LOSO 03431514 GBM                  R^2= 0.9970  RMSE= 0.383 degC  MAE= 0.305 degC  n=7283
+  LOSO 03431514 Naive                R^2= 0.9974  RMSE= 0.359 degC  MAE= 0.279 degC  n=7283
+  LOSO 03431514 Seasonal             R^2= 0.9034  RMSE= 2.176 degC  MAE= 1.669 degC  n=7283
+
+--- LOSO: held out 05340500, trained on 7 stations, test rows=7056 ---
+  LOSO 05340500 Ridge                R^2= 0.9970  RMSE= 0.522 degC  MAE= 0.365 degC  n=7056
+  LOSO 05340500 RandomForest         R^2= 0.9942  RMSE= 0.725 degC  MAE= 0.580 degC  n=7056
+  LOSO 05340500 GBM                  R^2= 0.9926  RMSE= 0.820 degC  MAE= 0.677 degC  n=7056
+  LOSO 05340500 Naive                R^2= 0.9951  RMSE= 0.666 degC  MAE= 0.447 degC  n=7056
+  LOSO 05340500 Seasonal             R^2= 0.9150  RMSE= 2.781 degC  MAE= 1.836 degC  n=7056
+
+--- LOSO: held out 12438000, trained on 7 stations, test rows=2982 ---
+  LOSO 12438000 Ridge                R^2= 0.9987  RMSE= 0.176 degC  MAE= 0.134 degC  n=2982
+  LOSO 12438000 RandomForest         R^2= 0.9981  RMSE= 0.213 degC  MAE= 0.164 degC  n=2982
+  LOSO 12438000 GBM                  R^2= 0.9982  RMSE= 0.207 degC  MAE= 0.164 degC  n=2982
+  LOSO 12438000 Naive                R^2= 0.9986  RMSE= 0.183 degC  MAE= 0.138 degC  n=2982
+  LOSO 12438000 Seasonal             R^2= 0.9588  RMSE= 0.983 degC  MAE= 0.756 degC  n=2982
+
+--- LOSO: held out 06805500, trained on 7 stations, test rows=3522 ---
+  LOSO 06805500 Ridge                R^2= 0.9614  RMSE= 1.238 degC  MAE= 0.953 degC  n=3522
+  LOSO 06805500 RandomForest         R^2= 0.9569  RMSE= 1.308 degC  MAE= 1.018 degC  n=3522
+  LOSO 06805500 GBM                  R^2= 0.9544  RMSE= 1.346 degC  MAE= 1.044 degC  n=3522
+  LOSO 06805500 Naive                R^2= 0.9513  RMSE= 1.390 degC  MAE= 1.067 degC  n=3522
+  LOSO 06805500 Seasonal             R^2= 0.6873  RMSE= 3.522 degC  MAE= 2.669 degC  n=3522
+
+--- LOSO: held out 03451500, trained on 7 stations, test rows=4406 ---
+  LOSO 03451500 Ridge                R^2= 0.9886  RMSE= 0.724 degC  MAE= 0.539 degC  n=4406
+  LOSO 03451500 RandomForest         R^2= 0.9865  RMSE= 0.787 degC  MAE= 0.587 degC  n=4406
+  LOSO 03451500 GBM                  R^2= 0.9845  RMSE= 0.842 degC  MAE= 0.639 degC  n=4406
+  LOSO 03451500 Naive                R^2= 0.9832  RMSE= 0.878 degC  MAE= 0.662 degC  n=4406
+  LOSO 03451500 Seasonal             R^2= 0.8340  RMSE= 2.759 degC  MAE= 2.079 degC  n=4406
+
+--- LOSO: held out 09217000, trained on 7 stations, test rows=3744 ---
+  LOSO 09217000 Ridge                R^2= 0.9743  RMSE= 0.849 degC  MAE= 0.632 degC  n=3744
+  LOSO 09217000 RandomForest         R^2= 0.9706  RMSE= 0.909 degC  MAE= 0.681 degC  n=3744
+  LOSO 09217000 GBM                  R^2= 0.9685  RMSE= 0.941 degC  MAE= 0.697 degC  n=3744
+  LOSO 09217000 Naive                R^2= 0.9661  RMSE= 0.976 degC  MAE= 0.725 degC  n=3744
+  LOSO 09217000 Seasonal             R^2= 0.7944  RMSE= 2.403 degC  MAE= 1.806 degC  n=3744
+
+--- LOSO: held out 08279500, trained on 8 stations, test rows=550 ---
+  LOSO 08279500 Ridge                R^2= 0.9928  RMSE= 0.567 degC  MAE= 0.441 degC  n=550
+  LOSO 08279500 RandomForest         R^2= 0.9917  RMSE= 0.610 degC  MAE= 0.471 degC  n=550
+  LOSO 08279500 GBM                  R^2= 0.9917  RMSE= 0.610 degC  MAE= 0.473 degC  n=550
+  LOSO 08279500 Naive                R^2= 0.9913  RMSE= 0.624 degC  MAE= 0.481 degC  n=550
+  LOSO 08279500 Seasonal             R^2= 0.9564  RMSE= 1.395 degC  MAE= 0.965 degC  n=550
+
+======================================================================
+STEP 5: pooled benchmark, cost, Pareto (full-row AND matched-row)
+======================================================================
+  Naive Persistence {}                     train=    0.00s size=      0.0KB lat mean/med/p95=0.0021/0.0021/0.0024 ms
+  (seasonal persistence fell back to lag_1 for 259 of 8509 pooled test rows)
+  Seasonal Persistence {}                  train=    0.00s size=      0.0KB lat mean/med/p95=0.0023/0.0021/0.0029 ms
+  Ridge {'alpha': 0.01}                    train=    0.01s size=      0.9KB lat mean/med/p95=0.7425/0.7217/1.0188 ms
+  Ridge {'alpha': 0.1}                     train=    0.01s size=      0.9KB lat mean/med/p95=0.7089/0.7159/0.8727 ms
+  RandomForest {'n_estimators': 100, 'max_depth': 5} train=    4.83s size=    475.0KB lat mean/med/p95=49.4089/49.2714/55.5681 ms
+  RandomForest {'n_estimators': 100, 'max_depth': 10} train=    9.12s size=  11578.2KB lat mean/med/p95=54.1840/51.0952/71.8798 ms
+  GBM {'n_estimators': 100, 'max_depth': 2, 'learning_rate': 0.1} train=    3.39s size=     83.7KB lat mean/med/p95=2.2060/1.7909/4.4566 ms
+  GBM {'n_estimators': 100, 'max_depth': 3, 'learning_rate': 0.1} train=    4.95s size=    139.3KB lat mean/med/p95=1.8306/1.8052/2.3324 ms
+  Pooled test rows: tabular=8509, GRU-eligible=7567, matched=7567
+  GRU {'hidden_size': 8, 'num_layers': 1}  train=   63.53s size=      4.4KB lat mean/med/p95=0.8864/0.8406/1.1711 ms
+  GRU {'hidden_size': 16, 'num_layers': 1} train=   67.06s size=      7.1KB lat mean/med/p95=2.2941/1.8325/4.0559 ms
+
+Pooled benchmark -- full rows vs matched (GRU-eligible) rows:
+               model                                                      config     rmse  rmse_matched  latency_mean_ms  on_pareto_frontier  on_pareto_frontier_matched
+   Naive Persistence                                                          {} 0.688619      0.689048         0.002065                True                        True
+Seasonal Persistence                                                          {} 2.339996      2.328835         0.002280               False                       False
+               Ridge                                             {'alpha': 0.01} 0.589807      0.586505         0.742535                True                        True
+               Ridge                                              {'alpha': 0.1} 0.589807      0.586505         0.708879                True                        True
+        RandomForest                       {'n_estimators': 100, 'max_depth': 5} 0.711762      0.713861        49.408867               False                       False
+        RandomForest                      {'n_estimators': 100, 'max_depth': 10} 0.629003      0.629178        54.184007               False                       False
+                 GBM {'n_estimators': 100, 'max_depth': 2, 'learning_rate': 0.1} 0.679855      0.680979         2.205964               False                       False
+                 GBM {'n_estimators': 100, 'max_depth': 3, 'learning_rate': 0.1} 0.660180      0.660751         1.830621               False                       False
+                 GRU                         {'hidden_size': 8, 'num_layers': 1} 0.593514      0.593514         0.886429               False                       False
+                 GRU                        {'hidden_size': 16, 'num_layers': 1} 0.592698      0.592698         2.294109               False                       False
+
+=== Run finished 2026-10-11T20:14:10.759600 UTC ===
+All outputs are in ./artifacts_CALENDAR/
